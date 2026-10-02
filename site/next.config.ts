@@ -14,6 +14,16 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
         ],
       },
+      {
+        // Vidéos du héros (noms versionnés : toute nouvelle version est
+        // renommée). En immutable, le préchargement de FrameLoader et
+        // l'élément <video> partagent le cache ; les visites suivantes ne
+        // font aucune requête.
+        source: "/videos/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
     ];
   },
 };

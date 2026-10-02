@@ -16,8 +16,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { frameStore, isFrameReady } from "./FrameLoader";
+import { useEffect, useRef, useState } from "react";
+import { heroMedia, onVideoReady } from "./videoStore";
 
 const EASE_LUXE = [0.22, 1, 0.36, 1] as const;
 
@@ -51,8 +51,6 @@ const serviceItemVariants = {
 };
 
 const cardHoverTransition = { type: "spring" as const, stiffness: 260, damping: 22 };
-
-const FRAME_COUNT = 193;
 
 // Contenu editable injecte depuis Sanity (page d'accueil, groupes Hero + Intro).
 // Tous les champs sont optionnels : repli sur les defauts en dur ci-dessous.
@@ -103,160 +101,110 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
 
 
   const sectionRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const heroLayerRef = useRef<HTMLDivElement>(null);
   const badgeLayerRef = useRef<HTMLDivElement>(null);
   const introLayerRef = useRef<HTMLDivElement>(null);
   const servicesLayerRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
 
-  const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
-  const currentFrameRef = useRef(0);
-  const drawnFrameRef = useRef(-1);
+  // Progression de l'animation (0..1) visée par le scroll. Convertie en temps
+  // vidéo au moment du seek, quand la durée est connue.
+  const targetProgressRef = useRef(0);
+  // Un seul seek en vol à la fois : empiler des seeks à chaque tick de scroll
+  // sature le décodeur (saccades, et sous Windows le process GPU peut mourir).
+  // On attend `seeked`, puis on rattrape la dernière cible.
+  const seekingRef = useRef(false);
+  const seekTimeoutRef = useRef(0);
 
-  const findClosestLoadedFrame = (target: number): number => {
-    if (isFrameReady(target)) return target;
-    for (let i = target - 1; i >= 0; i--) {
-      if (isFrameReady(i)) return i;
-    }
-    for (let i = target + 1; i < FRAME_COUNT; i++) {
-      if (isFrameReady(i)) return i;
-    }
-    return -1;
+  // Source et affiche choisies au montage (une seule vidéo chargée). Le `src`
+  // n'est posé qu'une fois la vidéo préchargée par FrameLoader, pour ne pas la
+  // télécharger deux fois en parallèle.
+  const [media, setMedia] = useState<{ src: string; poster: string } | null>(null);
+  const [srcEnabled, setSrcEnabled] = useState(false);
+
+  const applySeek = () => {
+    const video = videoRef.current;
+    if (!video || seekingRef.current) return;
+    const duration = video.duration;
+    if (!duration || Number.isNaN(duration)) return;
+    // On vise le début de la dernière image, jamais la toute fin du flux.
+    const target = targetProgressRef.current * (duration - 1 / 24);
+    // Moins d'une demi-image d'écart : rien à faire.
+    if (Math.abs(target - video.currentTime) < 1 / 48) return;
+    seekingRef.current = true;
+    video.currentTime = target;
+    // Filet : si `seeked` n'arrive jamais (navigateur capricieux), on débloque.
+    window.clearTimeout(seekTimeoutRef.current);
+    seekTimeoutRef.current = window.setTimeout(() => {
+      seekingRef.current = false;
+      applySeek();
+    }, 250);
   };
 
-  const drawFrame = (targetFloat: number, force = false) => {
-    const canvas = canvasRef.current;
-    const ctx = ctxRef.current;
-    if (!canvas || !ctx) return;
-
-    // On vise la frame ENTIÈRE la plus proche (arrondi, pas troncature).
-    // Avec 193 frames très rapprochées, le crossfade alpha entre deux images
-    // était invisible à l'œil mais doublait le coût de dessin à chaque tick GSAP
-    // (deux drawImage plein écran + reset). En ne redessinant qu'au changement
-    // de frame entière, on passe d'un dessin continu coûteux à ~193 dessins
-    // discrets sur tout le scroll : nettement plus fluide, rendu identique.
-    const target = Math.round(targetFloat);
-    const best = findClosestLoadedFrame(target);
-    if (best < 0) return;
-    // `force` : redessine même si la frame est identique (repaint après un
-    // canvas vidé hors écran, resize, retour de visibilité).
-    if (!force && best === drawnFrameRef.current) return;
-
-    const src = frameStore.frames[best];
-    if (!src) return;
-
-    const cw = canvas.width;
-    const ch = canvas.height;
-    const iw = src.naturalWidth;
-    const ih = src.naturalHeight;
-    if (!iw || !ih) return;
-    const scale = Math.max(cw / iw, ch / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    ctx.drawImage(src, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-
-    drawnFrameRef.current = best;
+  const setTargetProgress = (p: number) => {
+    targetProgressRef.current = Math.min(Math.max(p, 0), 1);
+    applySeek();
   };
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    // Dimensions physiques de la dernière allocation du canvas. On ne réalloue
-    // (ce qui VIDE le canvas → flash bleu marine, et re-échelle l'image → zoom)
-    // QUE si ces dimensions changent réellement. La hauteur du canvas étant en
-    // lvh (stable), la barre Safari qui se rétracte au scroll ne déclenche plus
-    // aucune réallocation : l'animation reste intacte et nette pendant le scroll.
-    let lastW = 0;
-    let lastH = 0;
-    const resize = () => {
-      // On rend le canvas à la résolution réelle de l'écran (plafonnée à 2x)
-      // pour éviter un flou ajouté par le navigateur lors de l'agrandissement.
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      const targetW = Math.round(rect.width * dpr);
-      const targetH = Math.round(rect.height * dpr);
-      if (targetW === lastW && targetH === lastH) return;
-      canvas.width = targetW;
-      canvas.height = targetH;
-      lastW = targetW;
-      lastH = targetH;
-      const ctx = canvas.getContext("2d", { alpha: false });
-      if (ctx) {
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
-      }
-      ctxRef.current = ctx;
-      drawFrame(currentFrameRef.current, true);
-    };
-
-    // Quand l'onglet/la page redevient visible (ou après un retour d'arrière-plan
-    // sur mobile), on repeint le canvas au cas où il aurait été vidé.
-    const onVisible = () => {
-      if (document.visibilityState === "visible") drawFrame(currentFrameRef.current, true);
-    };
-
-    // Filet de sécurité MOBILE UNIQUEMENT : un listener scroll direct qui
-    // repeint la frame courante tant que le héros est proche du viewport.
-    // Corrige le cas où un navigateur mobile vide le canvas hors écran quand on
-    // remonte d'un coup. Sur desktop ce listener entrait en concurrence avec le
-    // scrub GSAP (deux boucles de dessin sur le même canvas → saccades), donc on
-    // l'y désactive : le scrub GSAP suffit et reste fluide.
-    const isMobile = window.innerWidth < 768;
-    let rafId = 0;
-    const onScroll = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        const section = sectionRef.current;
-        if (!section) return;
-        const rect = section.getBoundingClientRect();
-        // Le héros (ou sa zone collante) est-il visible à l'écran ?
-        const visible = rect.bottom > 0 && rect.top < window.innerHeight;
-        if (!visible) return;
-        // On calcule la frame directement depuis la position de scroll (sans la
-        // latence du scrub GSAP) pour repeindre la bonne image immédiatement.
-        const total = section.offsetHeight - window.innerHeight;
-        const p = total > 0 ? Math.min(Math.max(-rect.top / total, 0), 1) : 0;
-        const fp = Math.min((p / 0.65) * (FRAME_COUNT - 1), FRAME_COUNT - 1);
-        drawFrame(fp, true);
-      });
-    };
-
-    resize();
-    window.addEventListener("resize", resize);
-    if (isMobile) window.addEventListener("scroll", onScroll, { passive: true });
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
-      if (isMobile) window.removeEventListener("scroll", onScroll);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
+    setMedia(heroMedia());
+    return onVideoReady(() => setSrcEnabled(true));
   }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !srcEnabled) return;
+
+    const onSeeked = () => {
+      seekingRef.current = false;
+      window.clearTimeout(seekTimeoutRef.current);
+      applySeek();
+    };
+    // Durée connue : on rattrape la position de scroll courante.
+    const onMeta = () => applySeek();
+
+    // iOS Safari ne dessine aucune image d'une vidéo jamais lancée : le
+    // pilotage de `currentTime` laisserait l'affiche fixe. Un `play()` aussitôt
+    // suivi de `pause()` déverrouille le rendu ; autorisé sans geste car la
+    // vidéo est muette. On réessaie au premier geste par sécurité.
+    const unlock = () => {
+      video.muted = true;
+      const p = video.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          video.pause();
+          applySeek();
+        }).catch(() => {});
+      }
+    };
+    const onGesture = () => {
+      unlock();
+      window.removeEventListener("touchstart", onGesture);
+      window.removeEventListener("scroll", onGesture);
+    };
+
+    video.addEventListener("seeked", onSeeked);
+    video.addEventListener("loadedmetadata", onMeta);
+    video.addEventListener("canplay", unlock, { once: true });
+    window.addEventListener("touchstart", onGesture, { passive: true, once: true });
+    window.addEventListener("scroll", onGesture, { passive: true, once: true });
+    if (video.readyState >= 1) onMeta();
+
+    return () => {
+      video.removeEventListener("seeked", onSeeked);
+      video.removeEventListener("loadedmetadata", onMeta);
+      video.removeEventListener("canplay", unlock);
+      window.removeEventListener("touchstart", onGesture);
+      window.removeEventListener("scroll", onGesture);
+      window.clearTimeout(seekTimeoutRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [srcEnabled]);
 
   useEffect(() => {
     if (!sectionRef.current) return;
     gsap.registerPlugin(ScrollTrigger);
-
-    const waitForFirstFrame = () => {
-      const firstFrame = frameStore.frames[0];
-      if (!firstFrame || !firstFrame.complete) {
-        setTimeout(waitForFirstFrame, 50);
-        return;
-      }
-      // Dessine la 1re frame puis active le ScrollTrigger. On rafraîchit tout
-      // de suite (rAF, après le 1er paint) au lieu d'attendre 400 ms : sinon,
-      // l'écran de chargement débloquait le scroll AVANT que GSAP pilote le
-      // canvas → fond bleu marine vide tant que le refresh n'avait pas eu lieu,
-      // puis l'animation "réapparaissait à 0 %". Un 2e refresh tardif reste en
-      // filet pour le cas où des hauteurs (images, polices) se résolvent après.
-      drawFrame(0, true);
-      initScrollTrigger();
-      requestAnimationFrame(() => ScrollTrigger.refresh());
-      setTimeout(() => ScrollTrigger.refresh(), 600);
-    };
 
     let trigger: ScrollTrigger | null = null;
 
@@ -274,29 +222,16 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
         scrub: window.innerWidth < 768 ? 0.3 : 0.6,
         invalidateOnRefresh: true,
         onRefresh: (self) => {
-          // Redessine la frame correspondant à la position actuelle après un
-          // recalcul (resize, retour sur la page), pour éviter un canvas figé.
-          const p = self.progress;
-          const fp = Math.min(p / 0.65, 1) * (FRAME_COUNT - 1);
-          drawFrame(Math.min(fp, FRAME_COUNT - 1));
+          // Recale la vidéo sur la position actuelle après un recalcul
+          // (resize, retour sur la page).
+          setTargetProgress(Math.min(self.progress / 0.65, 1));
         },
-        // Quand on revient sur la zone du héros (notamment en remontant depuis
-        // le bas), certains navigateurs mobiles vident le canvas hors écran.
-        // On force un redessin immédiat de la frame courante pour qu'il ne
-        // disparaisse pas le temps d'un instant.
-        onEnter: () => drawFrame(currentFrameRef.current, true),
-        onEnterBack: () => drawFrame(currentFrameRef.current, true),
         onUpdate: (self) => {
           const p = self.progress;
 
-          const animProgress = Math.min(p / 0.65, 1);
-          const floatFrame = Math.min(animProgress * (FRAME_COUNT - 1), FRAME_COUNT - 1);
-
-          currentFrameRef.current = floatFrame;
-          // Dessin synchrone : évite que des frames soient perdues lorsqu'on
-          // remonte rapidement depuis le bas de la page (le rAF pouvait être
-          // throttlé et l'animation semblait "coincée" au retour vers le haut).
-          drawFrame(floatFrame);
+          // La séquence occupe les 65 premiers % du scroll du héros, le reste
+          // sert aux calques Intro et Services sur la dernière image.
+          setTargetProgress(Math.min(p / 0.65, 1));
 
           // Hero content
           const hero = heroLayerRef.current;
@@ -392,22 +327,18 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
       });
     };
 
-    waitForFirstFrame();
-
-    let redrawScheduled = false;
-    frameStore.onFrameLoaded = () => {
-      if (redrawScheduled) return;
-      redrawScheduled = true;
-      requestAnimationFrame(() => {
-        redrawScheduled = false;
-        drawFrame(currentFrameRef.current);
-      });
-    };
+    // On active le ScrollTrigger tout de suite : les seeks sont sans effet tant
+    // que la durée n'est pas connue, puis `loadedmetadata` rattrape la cible.
+    // Rafraîchi après le premier paint (hauteurs résolues) et une 2e fois en
+    // filet si des hauteurs (polices, images) se résolvent plus tard.
+    initScrollTrigger();
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+    setTimeout(() => ScrollTrigger.refresh(), 600);
 
     return () => {
       trigger?.kill();
-      frameStore.onFrameLoaded = undefined;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -429,16 +360,25 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
       {/* Hauteur sticky : 100vh sur desktop (scrub GSAP stable), 100dvh
           uniquement sur mobile pour que la barre Safari ne recouvre pas les CTA. */}
       <div className="sticky top-0 hero-sticky-height w-full overflow-hidden">
-        {/* Le canvas a une hauteur STABLE (hero-canvas-height = 100lvh sur
+        {/* La vidéo a une hauteur STABLE (hero-canvas-height = 100lvh sur
             mobile, la grande hauteur barre Safari rétractée), supérieure ou
-            égale à la zone collante. Il ne se redimensionne donc PAS quand la
-            barre d'adresse Safari se rétracte au scroll : plus de canvas vidé
-            (fond bleu marine) ni de re-échelle (effet zoom). Le débordement
-            éventuel en bas est masqué par overflow-hidden de la zone collante. */}
-        <canvas
-          ref={canvasRef}
-          className="absolute top-0 left-0 w-full hero-canvas-height block"
+            égale à la zone collante : elle ne se recadre pas quand la barre
+            d'adresse se rétracte au scroll. Débordement masqué par
+            overflow-hidden de la zone collante. `src` posé seulement une fois
+            la vidéo préchargée par FrameLoader (voir srcEnabled). */}
+        <video
+          ref={videoRef}
+          className="absolute top-0 left-0 w-full hero-canvas-height block object-cover"
           style={{ background: "#0B1929" }}
+          poster={media?.poster}
+          src={srcEnabled && media ? media.src : undefined}
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          disableRemotePlayback
+          tabIndex={-1}
+          aria-hidden
         />
 
         {/* Overlay sombre uniforme renforcé (~30%) pour la lisibilité des
