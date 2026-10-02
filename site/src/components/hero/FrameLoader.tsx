@@ -26,59 +26,15 @@ export function isFrameReady(index: number): boolean {
   return !!(img && img.complete && img.naturalWidth > 0);
 }
 
-// ─── Fenêtre glissante de décodage ───────────────────────────────────────────
-// Une frame desktop décodée coûte 1280x720x4 = 3,5 Mo en mémoire, quel que soit
-// son poids compressé sur disque. Garder les 193 frames décodées simultanément
-// représentait ~680 Mo retenus en permanence : au-delà de ce que le process GPU
-// peut allouer sur une machine modeste, d'où le crash intermittent de l'onglet
-// (STATUS_ACCESS_VIOLATION) pendant le scroll.
-//
-// On ne garde donc décodées que les frames proches de la position de scroll.
-// Vider img.src libère la copie décodée mais laisse le fichier dans le cache
-// HTTP du navigateur : le redécodage est quasi instantané et sans requête
-// réseau. La fenêtre couvre largement un scroll rapide dans les deux sens.
-//
-// Taille par défaut : +/- 24 frames (49 décodées, ~170 Mo sur desktop). Réduite
-// sur les machines à faible mémoire (voir FrameLoader) pour rester très loin du
-// seuil où le process GPU est tué.
-const WINDOW_DEFAULT = 24;
-const WINDOW_LOW_MEMORY = 16;
-let WINDOW = WINDOW_DEFAULT;
-
-// URL d'origine de chaque frame, pour pouvoir la recharger après libération.
-const frameSrc: string[] = new Array(FRAME_COUNT);
-let windowCenter = -1;
-
-export function setActiveFrame(index: number) {
-  if (windowCenter === index) return;
-  const previous = windowCenter;
-  windowCenter = index;
-
-  const lo = Math.max(0, index - WINDOW);
-  const hi = Math.min(FRAME_COUNT - 1, index + WINDOW);
-
-  // Recharge les frames entrées dans la fenêtre (depuis le cache HTTP).
-  for (let i = lo; i <= hi; i++) {
-    const img = frameStore.frames[i];
-    const src = frameSrc[i];
-    if (img && src && !img.src) img.src = src;
-  }
-
-  // Libère celles qui viennent d'en sortir. On ne parcourt que l'ancienne
-  // fenêtre plutôt que les 193 frames : au premier appel (previous < 0) on
-  // balaie tout une seule fois pour libérer le chargement initial.
-  const from = previous < 0 ? 0 : Math.max(0, previous - WINDOW);
-  const to = previous < 0 ? FRAME_COUNT - 1 : Math.min(FRAME_COUNT - 1, previous + WINDOW);
-  for (let i = from; i <= to; i++) {
-    if (i >= lo && i <= hi) continue;
-    const img = frameStore.frames[i];
-    // Une frame sans URL enregistrée dans frameSrc est épinglée (mode
-    // « réduire les animations » : l'unique frame ne doit jamais être libérée).
-    if (!frameSrc[i]) continue;
-    // Vider src libère la copie décodée ; le fichier reste en cache HTTP.
-    if (img && img.src) img.src = "";
-  }
-}
+// ─── Pas de gestion manuelle de la mémoire décodée ─────────────────────────
+// Un <img> chargé n'est PAS décodé tant qu'il n'est pas dessiné, et Chrome gère
+// lui-même un cache de décodage borné (éviction LRU, redécodage à la demande).
+// Le crash « STATUS_ACCESS_VIOLATION » venait des ImageBitmap créés d'avance
+// pour les 193 frames (décodés et épinglés en GPU, jamais fermés) : ils ont été
+// supprimés. Une précédente « fenêtre glissante » qui vidait img.src hors
+// fenêtre annulait les téléchargements en cours et forçait des allers-retours
+// réseau pendant le scroll : l'animation se figeait. On laisse donc le
+// navigateur faire, et on réduit la charge à la source (STEP, reduced-motion).
 
 export function FrameLoader() {
   const [progress, setProgress] = useState(0);
@@ -93,17 +49,17 @@ export function FrameLoader() {
 
     // Machine à faible mémoire (navigator.deviceMemory, en Go, plafonné à 8 par
     // les navigateurs ; absent sur Safari/Firefox -> on suppose confortable).
-    // Sur ces machines on charge moitié moins de frames et on resserre la
-    // fenêtre de décodage : l'animation reste fluide (drawFrame retombe sur la
-    // frame chargée la plus proche) et la mémoire image reste sous ~60 Mo.
+    // Sur ces machines on charge une frame sur deux : l'animation reste fluide
+    // (drawFrame retombe sur la frame chargée la plus proche) pour deux fois
+    // moins de données à télécharger et à décoder.
     const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
     const lowMemory = typeof deviceMemory === "number" && deviceMemory <= 4;
-    WINDOW = lowMemory ? WINDOW_LOW_MEMORY : WINDOW_DEFAULT;
 
-    // Préférence système « réduire les animations » : on ne charge que la
-    // première frame. Le héros affiche alors une image fixe, sans séquence,
-    // et aucune mémoire n'est consommée au scroll.
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Note : on n'obéit volontairement pas à `prefers-reduced-motion`. La
+    // séquence n'avance qu'au rythme du geste de défilement (aucun mouvement
+    // autonome), et ce réglage système, souvent actif à l'insu des gens sous
+    // Windows/macOS, figerait le héros en image fixe sur ces machines
+    // (retour client constaté sur un autre site du studio).
 
     // On ne charge qu'une frame sur STEP pour alléger le téléchargement et la
     // mémoire. Mobile : 3 (~64 frames). Desktop : 1, ou 2 sur machine faible.
@@ -113,13 +69,9 @@ export function FrameLoader() {
 
     // Liste des indices réellement chargés (1-based pour le chemin fichier)
     const indices: number[] = [];
-    if (reducedMotion) {
-      indices.push(1);
-    } else {
-      for (let i = 1; i <= FRAME_COUNT; i += STEP) indices.push(i);
-      // On garde toujours la toute dernière frame pour une fin nette
-      if (indices[indices.length - 1] !== FRAME_COUNT) indices.push(FRAME_COUNT);
-    }
+    for (let i = 1; i <= FRAME_COUNT; i += STEP) indices.push(i);
+    // On garde toujours la toute dernière frame pour une fin nette
+    if (indices[indices.length - 1] !== FRAME_COUNT) indices.push(FRAME_COUNT);
 
     const totalToLoad = indices.length;
     let loaded = 0;
@@ -177,10 +129,7 @@ export function FrameLoader() {
       if (order < VISIBLE_THRESHOLD_COUNT) {
         img.fetchPriority = "high";
       }
-      const url = pathFn(i);
-      // En reduced-motion on n'enregistre pas l'URL : la frame reste épinglée.
-      if (!reducedMotion) frameSrc[frameIndex] = url;
-      img.src = url;
+      img.src = pathFn(i);
       frameStore.frames[frameIndex] = img;
     });
 

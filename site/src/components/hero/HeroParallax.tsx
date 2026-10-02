@@ -17,7 +17,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { frameStore, isFrameReady, setActiveFrame } from "./FrameLoader";
+import { frameStore, isFrameReady } from "./FrameLoader";
 
 const EASE_LUXE = [0.22, 1, 0.36, 1] as const;
 
@@ -137,9 +137,6 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
     // de frame entière, on passe d'un dessin continu coûteux à ~193 dessins
     // discrets sur tout le scroll : nettement plus fluide, rendu identique.
     const target = Math.round(targetFloat);
-    // Déclare la position courante pour que FrameLoader garde décodées les
-    // frames voisines et libère les autres (voir WINDOW dans FrameLoader).
-    setActiveFrame(target);
     const best = findClosestLoadedFrame(target);
     if (best < 0) return;
     // `force` : redessine même si la frame est identique (repaint après un
