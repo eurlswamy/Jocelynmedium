@@ -117,11 +117,11 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
   const seekingRef = useRef(false);
   const seekTimeoutRef = useRef(0);
 
-  // Source et affiche choisies au montage (une seule vidéo chargée). Le `src`
-  // n'est posé qu'une fois la vidéo préchargée par FrameLoader, pour ne pas la
-  // télécharger deux fois en parallèle.
-  const [media, setMedia] = useState<{ src: string; poster: string } | null>(null);
-  const [srcEnabled, setSrcEnabled] = useState(false);
+  // Affiche choisie au montage. Le `src` (blob: en mémoire, ou URL réseau en
+  // repli) n'est posé qu'une fois la vidéo préchargée par FrameLoader.
+  const [poster, setPoster] = useState<string | undefined>(undefined);
+  const [videoSrc, setVideoSrc] = useState<string | null>(null);
+  const srcEnabled = videoSrc !== null;
 
   const applySeek = () => {
     const video = videoRef.current;
@@ -148,8 +148,8 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
   };
 
   useEffect(() => {
-    setMedia(heroMedia());
-    return onVideoReady(() => setSrcEnabled(true));
+    setPoster(heroMedia().poster);
+    return onVideoReady(setVideoSrc);
   }, []);
 
   useEffect(() => {
@@ -365,13 +365,13 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
             égale à la zone collante : elle ne se recadre pas quand la barre
             d'adresse se rétracte au scroll. Débordement masqué par
             overflow-hidden de la zone collante. `src` posé seulement une fois
-            la vidéo préchargée par FrameLoader (voir srcEnabled). */}
+            la vidéo préchargée par FrameLoader (voir videoSrc). */}
         <video
           ref={videoRef}
           className="absolute top-0 left-0 w-full hero-canvas-height block object-cover"
           style={{ background: "#0B1929" }}
-          poster={media?.poster}
-          src={srcEnabled && media ? media.src : undefined}
+          poster={poster}
+          src={videoSrc ?? undefined}
           muted
           playsInline
           preload="auto"

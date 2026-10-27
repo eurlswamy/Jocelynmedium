@@ -5,9 +5,8 @@ import { heroMedia, markVideoReady, videoStore } from "./videoStore";
 
 /**
  * Écran de chargement du héros. Précharge la vidéo du héros (fetch en flux,
- * d'où une progression réelle), puis débloque le scroll. La vidéo est alors
- * dans le cache HTTP (servie en immutable) : l'élément <video> de HeroParallax
- * la lit sans nouvelle requête.
+ * d'où une progression réelle), la remet à HeroParallax en blob: puis
+ * débloque le scroll.
  *
  * Historique : le héros était une séquence de 193 frames WebP dessinées sur un
  * canvas. Les ImageBitmap créés d'avance (décodés, épinglés en GPU, jamais
@@ -25,51 +24,62 @@ export function FrameLoader() {
   useEffect(() => {
     document.body.style.overflow = "hidden";
 
+    // Retirer l'écran de chargement (scroll et clics rendus) est découplé de
+    // la vidéo prête : le filet de sécurité ouvre la page sans attendre, et
+    // l'animation se branche dès que la vidéo arrive.
     let revealed = false;
     const reveal = () => {
       if (revealed) return;
       revealed = true;
       document.body.style.overflow = "";
-      markVideoReady();
       setTimeout(() => setHidden(true), 150);
       setTimeout(() => setRemoved(true), 850);
     };
 
     // Déjà préchargée (retour sur la page) : on ne bloque rien.
-    if (videoStore.ready) {
+    if (videoStore.src) {
       reveal();
       return () => {
         document.body.style.overflow = "";
       };
     }
 
-    // Filet de sécurité : quoi qu'il arrive (réseau lent, 404, coupure), on
-    // retire l'écran de chargement au bout de 4 s pour ne jamais bloquer le
-    // scroll ni les clics. L'élément <video> finit alors le chargement seul.
+    // Filet de sécurité : réseau lent, on ouvre la page au bout de 4 s (le
+    // héros montre l'affiche) ; le téléchargement continue en arrière-plan.
     const safetyTimer = window.setTimeout(reveal, 4000);
 
+    // La vidéo est téléchargée UNE fois, en entier, puis donnée à la <video>
+    // sous forme de blob: en mémoire. Auparavant la <video> relisait la même
+    // URL : si elle démarrait avant la fin du fetch (filet des 4 s), le
+    // navigateur la bloquait sur le verrou du cache HTTP jusqu'à la fin du
+    // fetch, et le scroll n'animait rien pendant de longues secondes. En
+    // mémoire, chaque seek est instantané et aucune requête de plage n'a lieu.
+    const src = heroMedia().src;
     const controller = new AbortController();
     (async () => {
       try {
-        const res = await fetch(heroMedia().src, { signal: controller.signal });
-        if (!res.ok || !res.body) {
-          reveal();
-          return;
-        }
+        const res = await fetch(src, { signal: controller.signal });
+        if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
         const total = Number(res.headers.get("Content-Length")) || 0;
         const reader = res.body.getReader();
+        const chunks: BlobPart[] = [];
         let received = 0;
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
+          chunks.push(value);
           received += value.byteLength;
           if (total) setProgress(Math.min(99, Math.round((received / total) * 100)));
         }
         setProgress(100);
+        markVideoReady(URL.createObjectURL(new Blob(chunks, { type: "video/mp4" })));
         reveal();
       } catch {
-        // AbortError au démontage, ou réseau en erreur : le filet s'en charge.
-        if (!controller.signal.aborted) reveal();
+        if (controller.signal.aborted) return;
+        // Préchargement impossible : la <video> charge l'URL elle-même (plus
+        // aucun fetch en vol, donc rien ne la bloque).
+        markVideoReady(src);
+        reveal();
       }
     })();
 
