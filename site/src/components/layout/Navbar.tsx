@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useSitePathname } from "@/lib/use-site-pathname";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { Calendar, X, Home, Sparkles, Eye, User, Tv, Newspaper, Mail, Menu } from "lucide-react";
 
@@ -22,7 +22,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = useSitePathname();
   const { scrollY } = useScroll();
 
   const isLightPage = LIGHT_BG_PAGES.some((p) => pathname.startsWith(p));
@@ -233,7 +233,7 @@ export function Navbar() {
 
 function NavDesktop({ active }: { active: boolean }) {
   const [cursorPos, setCursorPos] = useState({ left: 0, width: 0, opacity: 0 });
-  const pathname = usePathname();
+  const pathname = useSitePathname();
 
   return (
     <nav

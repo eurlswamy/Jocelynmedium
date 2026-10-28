@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { Calendar } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { usePathname } from "next/navigation";
+import { useSitePathname } from "@/lib/use-site-pathname";
 import { useEffect, useState } from "react";
 
 export function FloatingCTA() {
-  const pathname = usePathname();
+  const pathname = useSitePathname();
   const [visible, setVisible] = useState(false);
 
   const isHidden =
