@@ -5,6 +5,7 @@ import { PaymentButton } from "@/components/reservation/PaymentButton";
 import { DelaiBanner } from "@/components/reservation/DelaiBanner";
 import { safeFetch, pick } from "@/lib/sanity";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
 const ACCENT = "#C9A961";
 
@@ -14,11 +15,12 @@ const CABINET_QUERY = `*[_id == "pageReserverCabinet"][0]{
   surtitre, titre, descriptionPaiement, labelFormule, detailFormule, features[], prix
 }`;
 
-export const metadata = {
-  title: "Réserver une heure · Jocelyn Amir",
+export const metadata = pageMeta({
+  title: "Consultation de voyance d'une heure, 120 € | Jocelyn Amir",
   description:
-    "Réservez votre consultation d'une heure avec Jocelyn Amir : au cabinet à Saint-Clotilde ou à distance, au même tarif. Quatre méthodes combinées. 120€.",
-};
+    "Consultation d'une heure avec Jocelyn Amir, au cabinet à Sainte-Clotilde ou à distance, au même tarif de 120 €. Quatre méthodes combinées.",
+  path: "/reserver/au-cabinet",
+});
 
 export default async function AuCabinetPage() {
   const p = await safeFetch<Record<string, unknown> | null>(CABINET_QUERY, null);
@@ -27,7 +29,7 @@ export default async function AuCabinetPage() {
   const features = (p?.features as string[] | undefined) ?? [];
   const featuresList = features.length > 0 ? features : [
     "Quatre méthodes combinées en une seule séance",
-    "Au cabinet à Saint-Clotilde ou à distance",
+    "Au cabinet à Sainte-Clotilde ou à distance",
     "Photos, courriers ou objets bienvenus",
     "Récap oral à la fin de la séance",
   ];

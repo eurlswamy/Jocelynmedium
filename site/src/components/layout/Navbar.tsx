@@ -220,7 +220,7 @@ export function Navbar() {
                     <Calendar size={12} strokeWidth={2.5} />
                     Réserver une consultation
                   </Link>
-                  <p className="text-center font-serif italic text-ivoire/30 text-xs mt-5 tracking-wider">Saint-Clotilde · La Réunion</p>
+                  <p className="text-center font-serif italic text-ivoire/30 text-xs mt-5 tracking-wider">Sainte-Clotilde · La Réunion</p>
                 </motion.div>
               </div>
             </motion.div>

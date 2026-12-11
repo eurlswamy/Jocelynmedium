@@ -3,6 +3,7 @@ import { Footer } from "@/components/sections/Footer";
 import { ArrowRight, Calendar, Play } from "lucide-react";
 import { safeFetch, pick } from "@/lib/sanity";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
 // Contenu editorial (singleton "pageMedias"). Repli sur les textes en dur via
 // pick / arrays par defaut si Sanity est vide ou hors-ligne.
@@ -46,11 +47,12 @@ const VIDEOS_DEFAUT: VideoEmission[] = [
   },
 ];
 
-export const metadata = {
-  title: "Médias & Presse · Jocelyn Amir",
+export const metadata = pageMeta({
+  title: "Médias et presse : Télé Kréol, Kréol FM | Jocelyn Amir",
   description:
-    "Trente ans de présence médiatique. Télé Kréol, Kréol FM, distinctions nationales et présence à La Réunion depuis 2010.",
-};
+    "Trente ans de présence médiatique : émissions sur Télé Kréol et Kréol FM, distinctions nationales, médium voyant présent à La Réunion depuis 2010.",
+  path: "/temoignages",
+});
 
 // Defauts en dur. Le champ `side` (position au-dessus/en-dessous de la timeline)
 // reste non editorial : il est conserve par index meme si Sanity fournit les
@@ -109,10 +111,10 @@ export default async function MediasPressePage() {
             <span className="h-px w-8 bg-or-doux/50" />
             <p className="font-sans text-or-clair text-[9px] tracking-[0.6em] uppercase">{pick(p?.surtitre, "Agenda permanent")}</p>
           </div>
-          <h2 className="font-serif text-3xl md:text-4xl text-ivoire leading-tight tracking-tight">
+          <h1 className="font-serif text-3xl md:text-4xl text-ivoire leading-tight tracking-tight">
             {pick(p?.titre, "Présence médiatique")}
             <span className="italic text-or-clair"> {pick(p?.titreItalique, "régulière.")}</span>
-          </h2>
+          </h1>
         </div>
 
         {/* 2 médias : présentation éditoriale en rangées (plus de cartes "glass") */}

@@ -11,6 +11,7 @@ import {
 } from "@/lib/actualites-data";
 import { safeFetch, pick } from "@/lib/sanity";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
 // Source des articles : Sanity (type 'actualite' publie) avec REPLI sur les
 // actualites en dur si Sanity renvoie vide ou est hors-ligne. La fusion par slug
@@ -39,10 +40,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const actus = await getActualites();
   const article = actus.find((a) => a.slug === slug);
   if (!article) return {};
-  return {
-    title: `${article.titre} · Jocelyn Amir`,
+  const meta = pageMeta({
+    title: `${article.titre} | Jocelyn Amir`,
     description: article.resume,
-  };
+    path: `/actualites/${article.slug}`,
+  });
+  return { ...meta, openGraph: { ...meta.openGraph, type: "article" } };
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -109,9 +112,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             {paragraphs.map((para, i) => {
               if (para.startsWith("**") && para.endsWith("**")) {
                 return (
-                  <h3 key={i} className="font-serif text-xl md:text-2xl text-encre leading-tight mt-8 mb-2">
+                  <h2 key={i} className="font-serif text-xl md:text-2xl text-encre leading-tight mt-8 mb-2">
                     {para.replace(/\*\*/g, "")}
-                  </h3>
+                  </h2>
                 );
               }
               if (para.startsWith("- ")) {
@@ -159,7 +162,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       {autres.length > 0 && (
         <section className="bg-blanc-casse py-12 md:py-16 border-t border-encre/8">
           <div className="max-w-3xl mx-auto px-6 md:px-12">
-            <p className="font-sans text-xs tracking-[0.45em] uppercase text-encre/40 mb-8">{pick(labels?.labelAutresArticles, "Autres articles")}</p>
+            <h2 className="font-sans text-xs tracking-[0.45em] uppercase text-encre/40 mb-8">{pick(labels?.labelAutresArticles, "Autres articles")}</h2>
             <div className="grid sm:grid-cols-2 gap-5">
               {autres.map((a) => (
                 <Link
@@ -182,9 +185,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                     </span>
                   </div>
                   <div className="p-4">
-                    <h4 className="font-serif text-base text-encre leading-snug group-hover:text-bleu-majorelle transition-colors">
+                    <h3 className="font-serif text-base text-encre leading-snug group-hover:text-bleu-majorelle transition-colors">
                       {a.titre}
-                    </h4>
+                    </h3>
                   </div>
                 </Link>
               ))}

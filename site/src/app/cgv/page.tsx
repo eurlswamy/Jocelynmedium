@@ -1,12 +1,14 @@
 import { PageHero } from "@/components/layout/PageHero";
 import { Footer } from "@/components/sections/Footer";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Conditions générales de vente · Jocelyn Amir, médium voyant",
+export const metadata = pageMeta({
+  title: "Conditions générales de vente | Jocelyn Amir",
   description:
-    "Conditions générales de vente des consultations de voyance et du coaching de vie proposés par Jocelyn Amir : prix, paiement, réservation, annulation et report.",
-};
+    "Conditions générales de vente des consultations de voyance et du coaching de vie de Jocelyn Amir : prix, paiement, réservation, annulation et report.",
+  path: "/cgv",
+});
 
 export default async function CgvPage() {
   const global = await getPageGlobale();

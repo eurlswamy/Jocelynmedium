@@ -4,6 +4,7 @@ import { MapPin, Phone, Mail, Calendar } from "lucide-react";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { safeFetch, pick } from "@/lib/sanity";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
 // Contenu editorial de la page Contact (singleton "pageContact"). safeFetch
 // renvoie null si Sanity est hors-ligne : repli sur les textes en dur via pick.
@@ -14,17 +15,12 @@ const CONTACT_QUERY = `*[_id == "pageContact"][0]{
   confidentialiteTitre, confidentialiteTexte
 }`;
 
-export const metadata = {
-  title: "Contact et réservation · Jocelyn Amir, médium voyant La Réunion",
+export const metadata = pageMeta({
+  title: "Contact médium voyant à Sainte-Clotilde | Jocelyn Amir",
   description:
-    "Réservez votre consultation ou posez votre question à Jocelyn Amir. Cabinet à Saint-Clotilde (La Réunion), consultations à distance disponibles. Réponse sous 24h.",
-  keywords: [
-    "contact médium La Réunion",
-    "réserver consultation voyance",
-    "Jocelyn Amir rendez-vous",
-    "voyance Saint-Clotilde contact",
-  ],
-};
+    "Posez votre question ou réservez une consultation avec Jocelyn Amir. Cabinet à Sainte-Clotilde, La Réunion, ou consultation à distance. Réponse sous 24 h.",
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   const c = await safeFetch<Record<string, unknown> | null>(CONTACT_QUERY, null);
@@ -72,9 +68,9 @@ export default async function ContactPage() {
                   <p className="font-sans text-or-clair text-xs tracking-[0.4em] uppercase mb-3">
                     {pick(c?.reservationSurtitre, "Réserver maintenant")}
                   </p>
-                  <h3 className="font-serif text-2xl text-ivoire mb-4 leading-tight">
+                  <h2 className="font-serif text-2xl text-ivoire mb-4 leading-tight">
                     {pick(c?.reservationTitre, "Choisissez votre formule.")}
-                  </h3>
+                  </h2>
                   <div className="space-y-2.5">
                     <a
                       href="/reserver/au-cabinet"
@@ -134,7 +130,7 @@ export default async function ContactPage() {
                   <div>
                     <p className="font-sans text-[10px] tracking-[0.3em] uppercase text-encre/45 mb-0.5">Cabinet</p>
                     <p className="font-sans text-encre text-base leading-snug font-medium">
-                      {pick(c?.coordVille, "Saint-Clotilde")}<br />
+                      {pick(c?.coordVille, "Sainte-Clotilde")}<br />
                       <span className="font-sans font-normal text-encre/55 text-sm">{pick(c?.coordRegion, "La Réunion (974)")}</span>
                     </p>
                   </div>

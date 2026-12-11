@@ -1,12 +1,14 @@
 import { PageHero } from "@/components/layout/PageHero";
 import { Footer } from "@/components/sections/Footer";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Mentions légales · Jocelyn Amir, médium voyant à La Réunion",
+export const metadata = pageMeta({
+  title: "Mentions légales | Jocelyn Amir, médium voyant",
   description:
-    "Mentions légales du site jocelynamir.com : éditeur, directeur de la publication, hébergeur et coordonnées, conformément à la loi pour la confiance dans l'économie numérique.",
-};
+    "Mentions légales du site de Jocelyn Amir : éditeur, directeur de la publication, hébergeur et coordonnées, conformément à la loi LCEN.",
+  path: "/mentions-legales",
+});
 
 export default async function MentionsLegalesPage() {
   const global = await getPageGlobale();

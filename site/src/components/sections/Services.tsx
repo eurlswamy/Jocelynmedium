@@ -14,9 +14,9 @@ const SERVICES = [
     title: "Une heure",
     duration: "1 heure",
     price: "120",
-    hook: "La consultation complète : au cabinet à Saint-Clotilde ou à distance, au même tarif. Les quatre méthodes combinées, sans précipitation.",
+    hook: "La consultation complète : au cabinet à Sainte-Clotilde ou à distance, au même tarif. Les quatre méthodes combinées, sans précipitation.",
     features: [
-      "Au cabinet à Saint-Clotilde ou à distance",
+      "Au cabinet à Sainte-Clotilde ou à distance",
       "Clairvoyance, clairaudience, tirage, support",
       "Photos, courriers, objets bienvenus",
     ],
@@ -145,10 +145,10 @@ export function Services({ compact = false, content }: { compact?: boolean; cont
             <span className="h-px w-10 bg-or-doux/60" />
             <p className="text-or-clair font-sans text-xs tracking-[0.45em] uppercase">{val(content?.surtitre, "Formules de consultation")}</p>
           </div>
-          <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl text-ivoire leading-tight tracking-tight">
+          <h1 className="font-serif text-3xl md:text-4xl lg:text-5xl text-ivoire leading-tight tracking-tight">
             {val(content?.titre, "Plusieurs façons de")}{" "}
             <span className="italic text-or-clair">{val(content?.titreItalique, "vous accompagner.")}</span>
-          </h2>
+          </h1>
           {!compact && (
             <p className="font-sans text-ivoire/85 text-base mt-4 max-w-xl">
               {val(content?.description, "Paiement sécurisé en ligne · Confirmation sous 24h · Annulation jusqu'à 24h avant")}
@@ -227,9 +227,9 @@ export function Services({ compact = false, content }: { compact?: boolean; cont
                   </div>
 
                   {/* Titre */}
-                  <h3 className="font-serif text-2xl md:text-3xl text-ivoire leading-tight mb-3">
+                  <h2 className="font-serif text-2xl md:text-3xl text-ivoire leading-tight mb-3">
                     {s.title}
-                  </h3>
+                  </h2>
 
                   {/* Prix */}
                   <div className="flex items-baseline gap-1 mb-5 pb-5 border-b border-ivoire/10">

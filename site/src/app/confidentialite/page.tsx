@@ -1,12 +1,14 @@
 import { PageHero } from "@/components/layout/PageHero";
 import { Footer } from "@/components/sections/Footer";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Politique de confidentialité · Jocelyn Amir, médium voyant",
+export const metadata = pageMeta({
+  title: "Politique de confidentialité | Jocelyn Amir",
   description:
-    "Politique de confidentialité du site jocelynamir.com : données collectées, finalités, destinataires, durées de conservation et droits RGPD.",
-};
+    "Politique de confidentialité du site de Jocelyn Amir : données collectées, finalités, destinataires, durées de conservation et droits RGPD.",
+  path: "/confidentialite",
+});
 
 export default async function ConfidentialitePage() {
   const global = await getPageGlobale();

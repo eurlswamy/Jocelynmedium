@@ -4,19 +4,14 @@ import { Footer } from "@/components/sections/Footer";
 import { Seuil } from "@/components/sections/Seuil";
 import { safeFetch } from "@/lib/sanity";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Services & tarifs · Jocelyn Amir, médium voyant à La Réunion",
+export const metadata = pageMeta({
+  title: "Tarifs consultation voyance à La Réunion | Jocelyn Amir",
   description:
-    "Consultation d'une heure au cabinet à Saint-Clotilde ou à distance (120€), séance de 30 minutes par téléphone (85€), ou coaching de vie. Paiement sécurisé, confirmation sous 24h.",
-  keywords: [
-    "médium voyant La Réunion",
-    "consultation voyance prix",
-    "voyance à distance Réunion",
-    "coaching de vie La Réunion",
-    "Jocelyn Amir tarifs",
-  ],
-};
+    "Consultation d'une heure au cabinet à Sainte-Clotilde ou à distance (120 €), séance de 30 minutes par téléphone (85 €). Confirmation sous 24 h.",
+  path: "/services",
+});
 
 // Contenu editorial de la page services, edite depuis le Studio Sanity
 // (singleton "pageServices"). safeFetch renvoie null si Sanity est hors-ligne :

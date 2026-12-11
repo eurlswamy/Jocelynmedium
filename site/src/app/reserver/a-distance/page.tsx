@@ -5,6 +5,7 @@ import { PaymentButton } from "@/components/reservation/PaymentButton";
 import { DelaiBanner } from "@/components/reservation/DelaiBanner";
 import { safeFetch, pick } from "@/lib/sanity";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
 const ACCENT = "#1B7A8F";
 
@@ -14,11 +15,12 @@ const DISTANCE_QUERY = `*[_id == "pageReserverDistance"][0]{
   surtitre, titre, descriptionPaiement, labelFormule, detailFormule, features[], prix
 }`;
 
-export const metadata = {
-  title: "Réserver à distance · Jocelyn Amir",
+export const metadata = pageMeta({
+  title: "Voyance par téléphone, 30 minutes à 85 € | Jocelyn Amir",
   description:
-    "Consultation à distance de 30 minutes par téléphone avec Jocelyn Amir. Depuis La Réunion, Maurice, la métropole ou n'importe où. 85€.",
-};
+    "Consultation de voyance de 30 minutes par téléphone avec Jocelyn Amir, depuis La Réunion, Maurice, la métropole ou ailleurs. 85 €, paiement sécurisé.",
+  path: "/reserver/a-distance",
+});
 
 
 export default async function ADistancePage() {

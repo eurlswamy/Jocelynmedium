@@ -68,7 +68,7 @@ export function Hero() {
         <h1>Jocelyn Amir, médium voyant à La Réunion</h1>
         <p>
           Voyance, clairvoyance, clairaudience. Au-delà des portes du visible.
-          Médium voyant à La Réunion, consultations à Saint-Clotilde ou à
+          Médium voyant à La Réunion, consultations à Sainte-Clotilde ou à
           distance depuis 1994.
         </p>
       </div>
@@ -163,7 +163,7 @@ export function Hero() {
             >
               Médium voyant à La Réunion depuis plus de 30 ans.
               <br className="hidden md:inline" />
-              Consultations au cabinet à Saint-Clotilde ou à distance.
+              Consultations au cabinet à Sainte-Clotilde ou à distance.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 md:gap-4 items-center md:items-start justify-center md:justify-start">

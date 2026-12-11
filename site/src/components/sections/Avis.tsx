@@ -61,7 +61,7 @@ const AVIS = [
     name: "Patrick D.",
     initials: "PD",
     photo: "/images/temoignages/patrick-d.jpg",
-    location: "Saint-Clotilde, La Réunion",
+    location: "Sainte-Clotilde, La Réunion",
     rating: 5,
     text: "Ambiance zen au cabinet, aucune mise en scène. On sent quelqu'un qui maîtrise vraiment son sujet depuis longtemps. Les conseils donnés m'ont fait gagner du temps et de l'argent, comme promis.",
     date: "Il y a 1 mois",

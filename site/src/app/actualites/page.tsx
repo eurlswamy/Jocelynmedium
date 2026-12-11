@@ -9,12 +9,14 @@ import {
 } from "@/lib/actualites-data";
 import { safeFetch, pick } from "@/lib/sanity";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "Actualités · Jocelyn Amir",
+export const metadata = pageMeta({
+  title: "Actualités, émissions et distinctions | Jocelyn Amir",
   description:
-    "Émissions, distinctions et actualités de Jocelyn Amir, médium voyant à La Réunion.",
-};
+    "Émissions de télévision et de radio, distinctions et actualités de Jocelyn Amir, médium voyant à La Réunion depuis 1994.",
+  path: "/actualites",
+});
 
 // Libellés UI editables (singleton "pageActualites"). safeFetch renvoie null si
 // Sanity est hors-ligne : repli sur les libellés en dur via pick.
@@ -48,6 +50,7 @@ export default async function ActualitesPage() {
     <main className="bg-ivoire">
       {/* Spacer navbar */}
       <div className="h-20" />
+      <h1 className="sr-only">Actualités de Jocelyn Amir, médium voyant à La Réunion</h1>
 
       {/* Blog : filtres gauche + articles droite */}
       <section className="bg-ivoire py-16 md:py-20">

@@ -1,5 +1,5 @@
 import { createClient } from "@sanity/client";
-import createImageUrlBuilder from "@sanity/image-url";
+import { createImageUrlBuilder } from "@sanity/image-url";
 
 // Source d'image Sanity : objet asset avec reference, ou URL deja resolue.
 type SanityImageSource = Parameters<ReturnType<typeof createImageUrlBuilder>["image"]>[0];

@@ -84,19 +84,19 @@ export function Footer({ content }: { content?: FooterContent } = {}) {
               <span className="text-ivoire/70">MÉDIUM</span>
             </div>
             <p className="font-sans text-ivoire/65 text-sm leading-relaxed max-w-sm mb-6">
-              {val(content?.description, "Médium voyant à La Réunion. Clairvoyance, clairaudience, tirage de cartes et voyance sur photo. Au cabinet à Saint-Clotilde ou à distance.")}
+              {val(content?.description, "Médium voyant à La Réunion. Clairvoyance, clairaudience, tirage de cartes et voyance sur photo. Au cabinet à Sainte-Clotilde ou à distance.")}
             </p>
           </div>
 
           <div className="md:col-span-4">
-            <h4 className="font-serif text-or-clair text-xs tracking-[0.4em] uppercase mb-5">
+            <h3 className="font-serif text-or-clair text-xs tracking-[0.4em] uppercase mb-5">
               {val(content?.contactTitre, "Me contacter")}
-            </h4>
+            </h3>
             <ul className="space-y-4 text-sm">
               <li className="flex gap-3 items-start text-ivoire/80">
                 <MapPin size={16} className="text-or-doux mt-1 shrink-0" />
                 <span>
-                  {val(content?.ville, "Saint-Clotilde")}
+                  {val(content?.ville, "Sainte-Clotilde")}
                   <br />
                   {val(content?.region, "La Réunion (974)")}
                 </span>
@@ -123,9 +123,9 @@ export function Footer({ content }: { content?: FooterContent } = {}) {
           </div>
 
           <div className="md:col-span-3">
-            <h4 className="font-serif text-or-clair text-xs tracking-[0.4em] uppercase mb-5">
+            <h3 className="font-serif text-or-clair text-xs tracking-[0.4em] uppercase mb-5">
               {val(content?.retrouveTitre, "On me retrouve")}
-            </h4>
+            </h3>
             <ul className="space-y-3 text-sm">
               <li className="flex gap-3 items-center text-ivoire/80">
                 <Tv size={16} className="text-or-doux shrink-0" />

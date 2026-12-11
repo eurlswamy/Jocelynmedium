@@ -1,6 +1,14 @@
 import { MethodesClient } from "./MethodesClient";
 import { safeFetch } from "@/lib/sanity";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "Méthodes de voyance : clairvoyance, cartes | Jocelyn Amir",
+  description:
+    "Les quatre méthodes de Jocelyn Amir, médium voyant à La Réunion : clairvoyance, clairaudience, tirage de cartes et voyance sur photo ou document.",
+  path: "/methodes",
+});
 
 // Contenu editorial de la page methodes, edite depuis le Studio Sanity
 // (singleton "pageMethodes"). safeFetch renvoie null si Sanity est hors-ligne :

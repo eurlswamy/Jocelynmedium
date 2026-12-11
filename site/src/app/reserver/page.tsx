@@ -5,6 +5,7 @@ import { Seuil } from "@/components/sections/Seuil";
 import { DelaiBanner } from "@/components/reservation/DelaiBanner";
 import { safeFetch, pick } from "@/lib/sanity";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
 // Contenu editorial (singleton "pageReserver"). safeFetch renvoie null si
 // Sanity est hors-ligne : repli sur les textes en dur via pick.
@@ -21,11 +22,12 @@ type Formule = {
   features?: string[]; duree?: string; prix?: string; labelCta?: string;
 };
 
-export const metadata = {
-  title: "Réserver · Jocelyn Amir",
+export const metadata = pageMeta({
+  title: "Réserver une consultation de voyance | Jocelyn Amir",
   description:
-    "Réservez votre consultation en ligne avec Jocelyn Amir. Une heure au cabinet ou à distance, ou 30 minutes par téléphone. Paiement sécurisé, confirmation sous 24h.",
-};
+    "Réservez en ligne : une heure au cabinet à Sainte-Clotilde ou à distance, ou 30 minutes par téléphone. Paiement sécurisé, confirmation sous 24 h.",
+  path: "/reserver",
+});
 
 export default async function ReserverPage() {
   const p = await safeFetch<Record<string, unknown> | null>(RESERVER_QUERY, null);
@@ -86,7 +88,7 @@ export default async function ReserverPage() {
               <p className="font-sans text-[10px] tracking-[0.3em] uppercase mb-2 text-or-clair">{pick(f0.surtitre, "Au cabinet ou à distance")}</p>
               <h2 className="font-serif text-3xl lg:text-4xl mb-4 text-ivoire">{pick(f0.titre, "Une heure")}</h2>
               <p className="font-sans text-ivoire/85 text-[14px] leading-relaxed mb-6">
-                {pick(f0.description, "Une heure complète, dans mon bureau zen à Saint-Clotilde ou à distance, au même tarif. Les quatre méthodes combinées sans précipitation.")}
+                {pick(f0.description, "Une heure complète, dans mon bureau zen à Sainte-Clotilde ou à distance, au même tarif. Les quatre méthodes combinées sans précipitation.")}
               </p>
 
               <ul className="space-y-2 mb-7 text-[13px] text-ivoire/90 flex-1">

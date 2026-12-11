@@ -4,12 +4,14 @@ import { Footer } from "@/components/sections/Footer";
 import { Users, Target, Brain } from "lucide-react";
 import { safeFetch } from "@/lib/sanity";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
-  title: "À propos · Jocelyn Amir, médium voyant & coach à La Réunion",
+export const metadata = pageMeta({
+  title: "Jocelyn Amir, médium voyant et coach de vie à La Réunion",
   description:
-    "Plus jeune médium de France à 23 ans. Trente ans de carrière médiatique entre Marseille, Paris, Cannes et La Réunion.",
-};
+    "Médium depuis 1994, plus jeune médium de France à 23 ans. Trente ans de carrière entre Marseille, Paris, Cannes et La Réunion. Aussi coach de vie.",
+  path: "/a-propos",
+});
 
 // Defauts en dur : le site ne se vide jamais. Seuls les textes sont editables ;
 // icones, couleurs d'accent et image de portrait restent cote code.
@@ -19,7 +21,7 @@ const FRISE = [
   { year: "1997", label: "Prix meilleur voyant médium · Créteil" },
   { year: "2000", label: "Festival de Cannes · deux éditions" },
   { year: "2010+", label: "Émission hebdo · Télé Kréol" },
-  { year: "Aujourd'hui", label: "Médium & coach · Saint-Clotilde" },
+  { year: "Aujourd'hui", label: "Médium & coach · Sainte-Clotilde" },
 ];
 
 const BIO_PARAGRAPHES = [
@@ -104,6 +106,7 @@ export default async function AProposPage() {
 
       {/* Spacer navbar */}
       <div className="h-20" />
+      <h1 className="sr-only">Jocelyn Amir, médium voyant et coach de vie à La Réunion</h1>
 
       {/* Bio */}
       <section className="relative bg-ivoire py-16 md:py-20 overflow-hidden">

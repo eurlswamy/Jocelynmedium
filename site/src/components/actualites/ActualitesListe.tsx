@@ -135,6 +135,8 @@ export function ActualitesListe({
                   style={{ color: a.tagColor, borderColor: `${a.tagColor}40` }}
                 >
                   Voir plus
+                  {/* Texte complet du lien pour Google et les lecteurs d'ecran. */}
+                  <span className="sr-only"> : {a.titre}</span>
                   <ArrowRight size={11} strokeWidth={2} className="transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>

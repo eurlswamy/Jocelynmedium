@@ -13,8 +13,8 @@
  */
 export const DESKTOP_VIDEO = "/videos/hero-desktop-scrub-v2.mp4";
 export const MOBILE_VIDEO = "/videos/hero-mobile-scrub-v2.mp4";
-export const DESKTOP_POSTER = "/images/porte-desktop.jpg";
-export const MOBILE_POSTER = "/images/porte-mobile.jpg";
+export const DESKTOP_POSTER = "/images/porte-desktop-poster.webp";
+export const MOBILE_POSTER = "/images/porte-mobile-poster.webp";
 
 export function isMobileViewport(): boolean {
   return window.innerWidth < 768;

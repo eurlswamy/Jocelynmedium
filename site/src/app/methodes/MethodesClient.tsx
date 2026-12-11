@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Footer, type FooterContent } from "@/components/sections/Footer";
 import { Seuil, type SeuilContent } from "@/components/sections/Seuil";
 import { ArrowRight, Eye, AudioLines, Layers, Hand } from "lucide-react";
@@ -192,16 +192,17 @@ export function MethodesClient({
                   <span aria-hidden className="shrink-0 text-xl md:text-2xl transition-transform duration-300 leading-none" style={{ color: item.accentHex, transform: active ? "rotate(180deg)" : "none" }}>⌄</span>
                 </button>
 
-                <AnimatePresence initial={false}>
-                  {active && (
-                    <motion.div
-                      key="c"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: EASE_LUXE }}
-                      className="overflow-hidden"
-                    >
+                {/* Panneau toujours present dans le HTML (replie a hauteur 0) :
+                    Google et les IA lisent ainsi la description des 4 methodes,
+                    qui disparaissait du code quand l'accordeon etait ferme.
+                    `inert` le retire du clavier et des lecteurs d'ecran. */}
+                <motion.div
+                  initial={false}
+                  animate={active ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+                  transition={{ duration: 0.35, ease: EASE_LUXE }}
+                  className="overflow-hidden"
+                  inert={!active}
+                >
                       <div className="px-4 md:px-7 pb-5 md:pb-8 pt-1">
                         <div aria-hidden className="h-px mb-5 md:mb-6" style={{ background: `linear-gradient(90deg, ${item.accentHex}55, transparent)` }} />
                         <p className="font-sans text-ivoire/75 text-[13px] md:text-base leading-relaxed mb-3 md:mb-4">{item.def}</p>
@@ -222,9 +223,7 @@ export function MethodesClient({
                           <ArrowRight size={11} strokeWidth={2.5} />
                         </a>
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                </motion.div>
               </div>
             );
           })}

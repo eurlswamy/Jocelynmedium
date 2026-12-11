@@ -112,7 +112,7 @@ export function Intro() {
                   <p>
                     Je vous reçois à{" "}
                     <strong className="text-encre">
-                      Saint-Clotilde, à La Réunion
+                      Sainte-Clotilde, à La Réunion
                     </strong>
                     . Je vous accompagne aussi par téléphone et en visio, où
                     que vous soyez dans l&apos;Océan Indien.

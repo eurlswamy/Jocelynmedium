@@ -9,6 +9,15 @@ import { Seuil } from "@/components/sections/Seuil";
 import { Footer } from "@/components/sections/Footer";
 import { safeFetch } from "@/lib/sanity";
 import { getPageGlobale } from "@/lib/global-content";
+import { pageMeta } from "@/lib/seo";
+import { faqAffichee } from "@/lib/faq-data";
+
+export const metadata = pageMeta({
+  title: "Médium voyant à La Réunion, Sainte-Clotilde | Jocelyn Amir",
+  description:
+    "Jocelyn Amir, médium voyant à La Réunion depuis 1994 : clairvoyance, clairaudience, tirage de cartes. Au cabinet à Sainte-Clotilde ou à distance.",
+  path: "/",
+});
 
 // Contenu editorial de la page d'accueil, edite depuis le Studio Sanity
 // (singleton "pageAccueil"). safeFetch renvoie null si Sanity est hors-ligne :
@@ -75,8 +84,23 @@ export default async function Home() {
     cartes: home?.apercuMethodes as { titre?: string; description?: string }[] | undefined,
   };
 
+  // FAQ visible sur la page = FAQPage en JSON-LD (memes questions, meme ordre).
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqAffichee(faq.questions).map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <FrameLoader />
       <main className="bg-ivoire">
         <HeroParallax content={hero} />

@@ -1,43 +1,9 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Plus, Minus } from "lucide-react";
 import { useState } from "react";
-
-const QUESTIONS = [
-  {
-    q: "Comment se déroule une consultation ?",
-    a: "Le plus simplement et naturellement possible. Mon bureau est zen et chaleureux. À vous de vous détendre. La consultation commence rapidement : des choses surprenantes, parfois difficiles à croire, seront dites. C'est normal. Je vous guide, j'éclaire votre chemin, je projette une lumière sur votre avenir. Rien n'est figé, tout peut évoluer selon vos choix.",
-  },
-  {
-    q: "Faut-il préparer quelque chose à l'avance ?",
-    a: "Non. Vous venez tel que vous êtes. Vous pouvez apporter une photo ou un document si vous voulez consulter sur une personne ou une situation précise. Sinon, je travaille directement avec vous, sans support.",
-  },
-  {
-    q: "Puis-je consulter à distance ?",
-    a: "Oui. Les consultations téléphoniques de 30 minutes sont disponibles. La précision est identique : la voyance ne dépend pas de la proximité physique. C'est idéal si vous êtes à l'Île Maurice, en métropole, ou ailleurs.",
-  },
-  {
-    q: "Comment payer ?",
-    a: "Le paiement se fait directement en ligne lors de la réservation, par carte bancaire (Visa, Mastercard, Apple Pay, Google Pay). Paiement 100% sécurisé via Stripe. Une fois le paiement effectué, vous êtes recontacté sous 24h pour confirmer votre rendez-vous et convenir du créneau.",
-  },
-  {
-    q: "Puis-je annuler ?",
-    a: "Oui, jusqu'à 24h avant la consultation, sans frais. Au-delà, l'acompte n'est pas remboursable, mais le rendez-vous peut être reporté une fois si vous me prévenez à temps.",
-  },
-  {
-    q: "Le secret professionnel est-il garanti ?",
-    a: "Absolument. Tout l'entretien est strictement confidentiel. Je n'évoque jamais ce qui se dit en consultation avec qui que ce soit. Mieux vaut consulter seul, pour vous, pour la qualité du travail.",
-  },
-  {
-    q: "Que faire si je suis bouleversé après la consultation ?",
-    a: "C'est normal. Une consultation provoque des émotions, joyeuses ou tristes : on fait remonter de vieux souvenirs, parfois des épreuves enfouies. Prenez le temps, parlez à un proche. Et soyez vraiment sûr de vous avant de prendre rendez-vous.",
-  },
-  {
-    q: "Proposez-vous autre chose que de la voyance ?",
-    a: "Oui. À la suite de nombreuses demandes de consultants souhaitant un suivi régulier, je propose désormais un accompagnement coaching de vie et développement personnel. Estime de soi, reconversion, relations, gestion des émotions, épanouissement : un espace d'écoute bienveillant et orienté action. Ce service est complémentaire à la voyance , il ne s'y substitue pas, et ne remplace pas non plus un suivi psychologique ou médical.",
-  },
-];
+import { faqAffichee } from "@/lib/faq-data";
 
 // Contenu editable injecte depuis Sanity (page d'accueil, groupe FAQ).
 // En-tete et liste des questions editables ; repli sur les valeurs en dur.
@@ -55,15 +21,9 @@ function val(value: string | undefined, fallback: string): string {
 export function FAQ({ content }: { content?: FaqContent } = {}) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  // Repli : on prend les questions Sanity si au moins une est remplie,
-  // sinon les questions d'origine en dur. Le site ne se vide jamais.
-  const sanityQuestions = (content?.questions ?? [])
-    .map((item) => ({
-      q: (item?.question ?? "").trim(),
-      a: (item?.reponse ?? "").trim(),
-    }))
-    .filter((item) => item.q.length > 0 && item.a.length > 0);
-  const questions = sanityQuestions.length > 0 ? sanityQuestions : QUESTIONS;
+  // Repli : questions Sanity si au moins une est remplie, sinon celles en
+  // dur (meme regle que le JSON-LD FAQPage de l'accueil).
+  const questions = faqAffichee(content?.questions);
 
   return (
     <section
@@ -109,7 +69,7 @@ export function FAQ({ content }: { content?: FaqContent } = {}) {
                   aria-expanded={isOpen}
                 >
                   <span className="font-serif text-lg md:text-xl text-encre group-hover:text-bleu-majorelle transition-colors">
-                    {item.q}
+                    {item.q.replace(/ ([?!:;»])/g, "\u00A0$1")}
                   </span>
                   <span
                     className={`shrink-0 w-9 h-9 flex items-center justify-center rounded-full transition-all ${
@@ -122,21 +82,19 @@ export function FAQ({ content }: { content?: FaqContent } = {}) {
                   </span>
                 </button>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <p className="font-sans text-encre/75 leading-relaxed pb-6 max-w-2xl">
-                        {item.a}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {/* Reponse toujours dans le HTML (repliee) : Google exige que
+                    le contenu du FAQPage JSON-LD soit present sur la page. */}
+                <motion.div
+                  initial={false}
+                  animate={isOpen ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                  inert={!isOpen}
+                >
+                  <p className="font-sans text-encre/75 leading-relaxed pb-6 max-w-2xl">
+                    {item.a}
+                  </p>
+                </motion.div>
               </motion.div>
             );
           })}

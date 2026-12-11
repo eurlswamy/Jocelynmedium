@@ -92,7 +92,7 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
   const introTitreItalique = val(content?.introTitreItalique, "Médium depuis 1994.");
   const introDescription = val(
     content?.introDescription,
-    "Je vous reçois à Saint-Clotilde, à La Réunion. Je vous accompagne aussi par téléphone et en visio, où que vous soyez dans l'Océan Indien. En une heure, je combine quatre approches : clairvoyance, clairaudience, tirage de cartes, et voyance sur photo ou document."
+    "Je vous reçois à Sainte-Clotilde, à La Réunion. Je vous accompagne aussi par téléphone et en visio, où que vous soyez dans l'Océan Indien. En une heure, je combine quatre approches : clairvoyance, clairaudience, tirage de cartes, et voyance sur photo ou document."
   );
   const introStatValeur = (i: number, fallback: string) =>
     val(content?.introStats?.[i]?.valeur, fallback);
@@ -352,7 +352,7 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
         <h1>Jocelyn Amir, médium voyant à La Réunion</h1>
         <p>
           Voyance, clairvoyance, clairaudience. Au-delà des portes du visible.
-          Médium voyant à La Réunion, consultations à Saint-Clotilde ou à
+          Médium voyant à La Réunion, consultations à Sainte-Clotilde ou à
           distance depuis 1994.
         </p>
       </div>
@@ -697,7 +697,7 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
                 className="relative font-sans text-ivoire text-[13.5px] leading-relaxed mb-5 px-1"
                 style={{ textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}
               >
-                {val(content?.introDescription, "Je vous reçois à Saint-Clotilde. Je vous accompagne aussi par téléphone et en visio. En une heure, je combine clairvoyance, clairaudience, tirage de cartes et voyance sur photo.")}
+                {val(content?.introDescription, "Je vous reçois à Sainte-Clotilde. Je vous accompagne aussi par téléphone et en visio. En une heure, je combine clairvoyance, clairaudience, tirage de cartes et voyance sur photo.")}
               </p>
 
               <div className="relative grid grid-cols-4 gap-2 pt-4 border-t border-or-doux/30">
@@ -915,7 +915,7 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
                   </li>
                   <li className="flex gap-1.5 items-start">
                     <Check size={11} className="mt-0.5 shrink-0 text-or-clair" />
-                    <span>Au cabinet à Saint-Clotilde ou à distance</span>
+                    <span>Au cabinet à Sainte-Clotilde ou à distance</span>
                   </li>
                 </ul>
 
@@ -1204,7 +1204,7 @@ export function HeroParallax({ content }: { content?: HeroContent } = {}) {
                   <p className="font-sans text-[12px] leading-relaxed mb-3 text-ivoire font-medium"
                      style={{ textShadow: "0 1px 4px rgba(0,0,0,0.4)" }}
                   >
-                    Une heure complète, à mon bureau de Saint-Clotilde ou à
+                    Une heure complète, à mon bureau de Sainte-Clotilde ou à
                     distance. Quatre méthodes combinées sans précipitation.
                   </p>
 

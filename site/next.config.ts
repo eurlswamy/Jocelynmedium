@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // AVIF d'abord (environ 20 % plus léger que WebP), WebP en repli.
+  images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [
       {
@@ -22,6 +24,20 @@ const nextConfig: NextConfig = {
         source: "/videos/:path*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
+        // Images et icônes servies en direct (fonds CSS, affiches du héros,
+        // <img>). Sans en-tête, Vercel impose "max-age=0, must-revalidate" :
+        // chaque visite revérifie chaque image. Les noms n'étant pas
+        // versionnés (une image peut être remplacée sous le même nom), pas
+        // d'immutable : 1 jour en cache, puis rafraîchissement en arrière-plan.
+        source: "/:dir(images|icons)/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
         ],
       },
     ];
