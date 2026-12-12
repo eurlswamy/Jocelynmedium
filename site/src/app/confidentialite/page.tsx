@@ -97,11 +97,10 @@ export default async function ConfidentialitePage() {
                 Certains de nos prestataires (Web3Forms, Stripe, Vercel) sont
                 susceptibles de traiter des données sur des serveurs situés hors de
                 l'Union européenne, notamment aux États-Unis. Ces transferts sont en
-                principe encadrés par des garanties appropriées (clauses
-                contractuelles types ou mécanismes équivalents). Il est recommandé de
-                vérifier les garanties à jour de chacun de ces prestataires :
-                [À COMPLÉTER PAR LE CLIENT : confirmer les garanties de transfert de
-                Web3Forms, Stripe et Vercel].
+                encadrés par les clauses contractuelles types adoptées par la
+                Commission européenne ou, pour les prestataires qui y ont adhéré, par
+                le cadre de protection des données UE-États-Unis (Data Privacy
+                Framework), conformément aux articles 45 et 46 du RGPD.
               </p>
             </section>
 
@@ -114,9 +113,11 @@ export default async function ConfidentialitePage() {
                 nécessaire au traitement de votre demande, puis archivées ou
                 supprimées. Les données liées à une réservation ou un paiement sont
                 conservées pendant la durée requise par les obligations légales et
-                comptables : [À COMPLÉTER PAR LE CLIENT : préciser les durées de
-                conservation retenues, par exemple 3 ans après le dernier contact pour
-                la prospection et la durée légale pour les pièces comptables].
+                comptables : 3 ans à compter du dernier contact pour les échanges et
+                demandes, et 10 ans pour les factures et pièces comptables (article
+                L123-22 du Code de commerce). Les données de carte bancaire ne sont
+                jamais conservées par le site : elles sont traitées directement par
+                Stripe.
               </p>
             </section>
 

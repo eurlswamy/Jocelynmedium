@@ -7,10 +7,19 @@
 //   - faute "Saint-Clotilde", tirets cadratins
 //   - police Google chargee mais jamais utilisee
 //   - texte d'accordeon retire du HTML quand il est ferme (invisible pour Google)
+// Et, depuis le 12/12/2026 (demande de Tom), les informations legales :
+//   - marqueur "[A COMPLETER ...]" encore present dans le code
+//   - mentions legales sans SIREN/SIRET, capital social ou numero de TVA
+//   - adresse e-mail affichee dont le domaine ne peut recevoir aucun e-mail
+//     (aucun serveur MX : contact@jocelynamir.com sur un domaine non achete)
+// Les infos d'une societe se trouvent sur societe.com ou
+// https://recherche-entreprises.api.gouv.fr/search?q=<SIREN> : les chercher
+// soi-meme avant de demander au client.
 // Sans dependance : node scripts/verif-seo.mjs
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveMx } from "node:dns/promises";
 
 const RACINE = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(RACINE, "src");
@@ -77,10 +86,42 @@ for (const f of sources.filter((p) => p.endsWith(".tsx"))) {
     err(f, "accordeon dont le texte disparait du HTML une fois ferme : garder le panneau rendu (hauteur 0, inert)");
 }
 
+// 6. Informations legales completes
+for (const f of sources) {
+  const code = lire(f);
+  if (/\[\s*(A|À) COMPL(E|É)TER/i.test(code) || /\[[^\]]*(a|à) compl(e|é)ter/i.test(code))
+    err(f, "marqueur [A COMPLETER] encore present : chercher l'info (societe.com, annuaire-entreprises.data.gouv.fr) ou la demander au client");
+}
+const mentions = join(APP, "mentions-legales", "page.tsx");
+if (!existsSync(mentions)) err(mentions, "page mentions legales absente (obligatoire, loi LCEN)");
+else {
+  const ml = lire(mentions);
+  if (!/SIRE[NT][^<]*\d{3}\s?\d{3}\s?\d{3}/.test(ml)) err(mentions, "SIREN/SIRET absent des mentions legales");
+  if (!/[Cc]apital[^<]*\d/.test(ml) && !/entreprise individuelle|micro-entrepr|auto-entrepr/i.test(ml))
+    err(mentions, "capital social absent des mentions legales (societe)");
+  if (!/TVA[^<]*(FR\s?\d{2}\s?\d{9}|non assujetti|non applicable|293 B)/i.test(ml))
+    err(mentions, "numero de TVA (ou mention 'non assujetti / TVA non applicable, art. 293 B du CGI') absent");
+}
+
+// 7. Adresses e-mail affichees : le domaine doit pouvoir recevoir des e-mails
+const domaines = new Map();
+for (const f of sources)
+  for (const [, d] of lire(f).matchAll(/[\w.+-]+@([\w-]+(?:\.[\w-]+)+\.[a-z]{2,}|[\w-]+\.[a-z]{2,})\b/gi))
+    if (!/example|exemple|domaine|sentry|vercel|sanity/i.test(d)) domaines.set(d.toLowerCase(), f);
+for (const [d, f] of domaines) {
+  try {
+    const mx = await resolveMx(d);
+    if (!mx.length) err(f, `l'adresse en @${d} ne peut recevoir aucun e-mail (aucun serveur MX)`);
+  } catch (e) {
+    if (["ENOTFOUND", "ENODATA"].includes(e.code)) err(f, `l'adresse en @${d} ne peut recevoir aucun e-mail (domaine inexistant ou sans MX)`);
+    else console.warn(`  (verification MX de ${d} impossible : ${e.code}, ignoree)`);
+  }
+}
+
 if (erreurs.length) {
-  console.error(`\n✗ Verification SEO : ${erreurs.length} probleme(s), compilation arretee.\n`);
+  console.error(`\n✗ Verification SEO et legale : ${erreurs.length} probleme(s), compilation arretee.\n`);
   for (const e of erreurs) console.error("  - " + e);
   console.error("");
   process.exit(1);
 }
-console.log("✓ Verification SEO : OK");
+console.log("✓ Verification SEO et legale : OK");
