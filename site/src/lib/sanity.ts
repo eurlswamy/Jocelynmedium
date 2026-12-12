@@ -1,5 +1,6 @@
 import { createClient } from "@sanity/client";
 import { createImageUrlBuilder } from "@sanity/image-url";
+import { corrigerProfond } from "./orthographe";
 
 // Source d'image Sanity : objet asset avec reference, ou URL deja resolue.
 type SanityImageSource = Parameters<ReturnType<typeof createImageUrlBuilder>["image"]>[0];
@@ -40,7 +41,8 @@ export async function safeFetch<T>(
       // Revalidation ISR : contenu rafraichi au plus toutes les 30 s.
       next: { revalidate: 30 },
     });
-    return data ?? fallback;
+    // Fautes recurrentes du Studio corrigees a la volee (voir orthographe.ts).
+    return data == null ? fallback : corrigerProfond(data);
   } catch (err) {
     console.error("[sanity] fetch failed, falling back to defaults:", err);
     return fallback;

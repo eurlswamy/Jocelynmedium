@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/verif-seo.mjs",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "verif-seo": "node scripts/verif-seo.mjs"
   },
   "dependencies": {
     "@iconify/react": "^6.0.2",
