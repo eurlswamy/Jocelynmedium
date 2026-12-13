@@ -25,7 +25,11 @@ const RACINE = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(RACINE, "src");
 const APP = join(SRC, "app");
 const erreurs = [];
+const legales = [];
 const err = (fichier, msg) => erreurs.push(`${relative(RACINE, fichier)} : ${msg}`);
+// Infos legales manquantes : bloquant, sauf derogation ponctuelle donnee par Tom
+// pour UNE mise en ligne (DEROGATION_LEGALE=oui en variable de build).
+const errLegale = (fichier, msg) => legales.push(`${relative(RACINE, fichier)} : ${msg}`);
 
 function fichiers(dir, filtre) {
   return readdirSync(dir).flatMap((n) => {
@@ -90,17 +94,17 @@ for (const f of sources.filter((p) => p.endsWith(".tsx"))) {
 for (const f of sources) {
   const code = lire(f);
   if (/\[\s*(A|À) COMPL(E|É)TER/i.test(code) || /\[[^\]]*(a|à) compl(e|é)ter/i.test(code))
-    err(f, "marqueur [A COMPLETER] encore present : chercher l'info (societe.com, annuaire-entreprises.data.gouv.fr) ou la demander au client");
+    errLegale(f, "marqueur [A COMPLETER] encore present : chercher l'info (societe.com, annuaire-entreprises.data.gouv.fr) ou la demander au client");
 }
 const mentions = join(APP, "mentions-legales", "page.tsx");
-if (!existsSync(mentions)) err(mentions, "page mentions legales absente (obligatoire, loi LCEN)");
+if (!existsSync(mentions)) errLegale(mentions, "page mentions legales absente (obligatoire, loi LCEN)");
 else {
   const ml = lire(mentions);
-  if (!/SIRE[NT][^<]*\d{3}\s?\d{3}\s?\d{3}/.test(ml)) err(mentions, "SIREN/SIRET absent des mentions legales");
+  if (!/SIRE[NT][^<]*\d{3}\s?\d{3}\s?\d{3}/.test(ml)) errLegale(mentions, "SIREN/SIRET absent des mentions legales");
   if (!/[Cc]apital[^<]*\d/.test(ml) && !/entreprise individuelle|micro-entrepr|auto-entrepr/i.test(ml))
-    err(mentions, "capital social absent des mentions legales (societe)");
+    errLegale(mentions, "capital social absent des mentions legales (societe)");
   if (!/TVA[^<]*(FR\s?\d{2}\s?\d{9}|non assujetti|non applicable|293 B)/i.test(ml))
-    err(mentions, "numero de TVA (ou mention 'non assujetti / TVA non applicable, art. 293 B du CGI') absent");
+    errLegale(mentions, "numero de TVA (ou mention 'non assujetti / TVA non applicable, art. 293 B du CGI') absent");
 }
 
 // 7. Adresses e-mail affichees : le domaine doit pouvoir recevoir des e-mails
@@ -111,11 +115,19 @@ for (const f of sources)
 for (const [d, f] of domaines) {
   try {
     const mx = await resolveMx(d);
-    if (!mx.length) err(f, `l'adresse en @${d} ne peut recevoir aucun e-mail (aucun serveur MX)`);
+    if (!mx.length) errLegale(f, `l'adresse en @${d} ne peut recevoir aucun e-mail (aucun serveur MX)`);
   } catch (e) {
-    if (["ENOTFOUND", "ENODATA"].includes(e.code)) err(f, `l'adresse en @${d} ne peut recevoir aucun e-mail (domaine inexistant ou sans MX)`);
+    if (["ENOTFOUND", "ENODATA"].includes(e.code)) errLegale(f, `l'adresse en @${d} ne peut recevoir aucun e-mail (domaine inexistant ou sans MX)`);
     else console.warn(`  (verification MX de ${d} impossible : ${e.code}, ignoree)`);
   }
+}
+
+if (legales.length) {
+  if (process.env.DEROGATION_LEGALE === "oui") {
+    console.warn(`\n⚠ DEROGATION LEGALE accordee pour cette mise en ligne : ${legales.length} info(s) encore manquante(s) :`);
+    for (const e of legales) console.warn("  - " + e);
+    console.warn("");
+  } else erreurs.push(...legales);
 }
 
 if (erreurs.length) {
