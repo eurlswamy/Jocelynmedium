@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // AVIF d'abord (environ 20 % plus léger que WebP), WebP en repli.
-  images: { formats: ["image/avif", "image/webp"] },
+  // WebP seul et 7 largeurs : chaque photo coûte moins dans le quota Vercel gratuit.
+  images: {
+    formats: ["image/webp"],
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [96, 256, 384],
+  },
   async headers() {
     return [
       {
