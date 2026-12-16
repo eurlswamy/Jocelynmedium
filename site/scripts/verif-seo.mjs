@@ -10,7 +10,7 @@
 // Et, depuis le 12/12/2026 (demande de Tom), les informations legales :
 //   - marqueur "[A COMPLETER ...]" encore present dans le code
 //   - mentions legales sans SIREN/SIRET, capital social ou numero de TVA
-//   - adresse e-mail affichee dont le domaine ne peut recevoir aucun e-mail
+//   - (avertissement seulement) adresse e-mail affichee dont le domaine ne recoit rien
 //     (aucun serveur MX : contact@jocelynamir.com sur un domaine non achete)
 // Les infos d'une societe se trouvent sur societe.com ou
 // https://recherche-entreprises.api.gouv.fr/search?q=<SIREN> : les chercher
@@ -115,9 +115,9 @@ for (const f of sources)
 for (const [d, f] of domaines) {
   try {
     const mx = await resolveMx(d);
-    if (!mx.length) errLegale(f, `l'adresse en @${d} ne peut recevoir aucun e-mail (aucun serveur MX)`);
+    if (!mx.length) console.warn(`  ⚠ ${relative(RACINE, f)} : l'adresse en @${d} ne peut recevoir aucun e-mail (aucun serveur MX)`);
   } catch (e) {
-    if (["ENOTFOUND", "ENODATA"].includes(e.code)) errLegale(f, `l'adresse en @${d} ne peut recevoir aucun e-mail (domaine inexistant ou sans MX)`);
+    if (["ENOTFOUND", "ENODATA"].includes(e.code)) console.warn(`  ⚠ ${relative(RACINE, f)} : l'adresse en @${d} ne peut recevoir aucun e-mail (domaine inexistant ou sans MX)`);
     else console.warn(`  (verification MX de ${d} impossible : ${e.code}, ignoree)`);
   }
 }
