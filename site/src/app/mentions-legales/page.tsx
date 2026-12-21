@@ -40,14 +40,14 @@ export default async function MentionsLegalesPage() {
               </h2>
               <div className="font-sans text-encre/70 leading-relaxed text-sm md:text-base space-y-1">
                 <p>Le présent site est édité par :</p>
-                <p>Raison sociale : SARL SWAMY</p>
-                <p>Forme juridique : société à responsabilité limitée (SARL)</p>
+                <p>Raison sociale : EURL SWAMY</p>
+                <p>Forme juridique : entreprise unipersonnelle à responsabilité limitée (EURL)</p>
                 <p>Représentant légal : Franck Richard, gérant</p>
                 <p>Adresse du siège social : Apt 2A Résidence Les Lilas, 10 rue Adolphe Ramassamy, 97490 Saint-Denis, La Réunion</p>
                 <p>Capital social : 15 000 €</p>
                 <p>Numéro SIREN : 483 360 996</p>
                 <p>SIRET du siège : 483 360 996 00043</p>
-                <p>RCS : Saint-Denis 483 360 996</p>
+                <p>RCS : Saint-Denis de La Réunion 483 360 996</p>
                 <p>Numéro de TVA intracommunautaire : FR27483360996</p>
                 <p>Téléphone : +262 692 81 36 06</p>
                 <p>Adresse e-mail : contact@jocelynamir.com</p>

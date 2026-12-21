@@ -40,7 +40,7 @@ export default async function ConfidentialitePage() {
               </h2>
               <p className="font-sans text-encre/70 leading-relaxed text-sm md:text-base">
                 Le responsable du traitement des données est
-                la SARL SWAMY (SIREN 483 360 996),
+                l’EURL SWAMY (SIREN 483 360 996),
                 représentée par son gérant Franck Richard, dont le siège est situé
                 Apt 2A Résidence Les Lilas, 10 rue Adolphe Ramassamy, 97490 Saint-Denis,
                 La Réunion. Pour toute question relative à vos données, vous pouvez
