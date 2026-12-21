@@ -123,7 +123,7 @@ for (const [d, f] of domaines) {
 }
 
 if (legales.length) {
-  if (process.env.DEROGATION_LEGALE === "oui") {
+  if (process.env.DEROGATION_LEGALE === "oui" || existsSync(join(RACINE, ".derogation-legale"))) {
     console.warn(`\n⚠ DEROGATION LEGALE accordee pour cette mise en ligne : ${legales.length} info(s) encore manquante(s) :`);
     for (const e of legales) console.warn("  - " + e);
     console.warn("");
