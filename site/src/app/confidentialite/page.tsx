@@ -44,7 +44,7 @@ export default async function ConfidentialitePage() {
                 représentée par son gérant Franck Richard, dont le siège est situé
                 Apt 2A Résidence Les Lilas, 10 rue Adolphe Ramassamy, 97490 Saint-Denis,
                 La Réunion. Pour toute question relative à vos données, vous pouvez
-                écrire à contact@jocelynamir.com.
+                écrire à eurl-swamy@live.fr.
               </p>
             </section>
 
@@ -131,8 +131,8 @@ export default async function ConfidentialitePage() {
                   rectification, d'effacement, d'opposition, de limitation et de
                   portabilité de vos données. Vous pouvez exercer ces droits en
                   écrivant à{" "}
-                  <a href="mailto:contact@jocelynamir.com" className="text-bleu-majorelle underline underline-offset-2 hover:opacity-80">
-                    contact@jocelynamir.com
+                  <a href="mailto:eurl-swamy@live.fr" className="text-bleu-majorelle underline underline-offset-2 hover:opacity-80">
+                    eurl-swamy@live.fr
                   </a>
                   .
                 </p>

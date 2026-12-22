@@ -27,7 +27,7 @@ export function ContactForm() {
     const form = e.currentTarget;
     const formData = new FormData(form);
     formData.append("access_key", WEB3FORMS_KEY);
-    formData.append("subject", "Nouveau message depuis jocelynamir.com");
+    formData.append("subject", "Nouveau message depuis jocelynvoyant.com");
     formData.append("from_name", "Site Jocelyn Amir");
 
     setStatus("sending");
@@ -181,8 +181,8 @@ export function ContactForm() {
       {!isConfigured ? (
         <p className="font-sans text-encre/40 text-xs text-center leading-relaxed">
           Formulaire en cours d&apos;activation. En attendant, écrivez à{" "}
-          <a href="mailto:contact@jocelynamir.com" className="text-bleu-majorelle hover:underline">
-            contact@jocelynamir.com
+          <a href="mailto:eurl-swamy@live.fr" className="text-bleu-majorelle hover:underline">
+            eurl-swamy@live.fr
           </a>
           .
         </p>

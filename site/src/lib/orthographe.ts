@@ -6,6 +6,8 @@
 const CORRECTIONS: [RegExp, string][] = [
   [/\bSaint-Clotilde\b/g, "Sainte-Clotilde"],
   [/\bSt[e]?-Clotilde\b/g, "Sainte-Clotilde"],
+  // contact@jocelynamir.com ne recoit aucun e-mail (domaine sans MX) : adresse reelle donnee par Tom le 22/12/2026
+  [/contact@jocelynamir\.com/g, "eurl-swamy@live.fr"],
 ];
 
 export function corrigerTexte(texte: string): string {

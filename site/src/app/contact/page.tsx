@@ -26,7 +26,7 @@ export default async function ContactPage() {
   const c = await safeFetch<Record<string, unknown> | null>(CONTACT_QUERY, null);
   const global = await getPageGlobale();
 
-  const coordEmail = pick(c?.coordEmail, "contact@jocelynamir.com");
+  const coordEmail = pick(c?.coordEmail, "eurl-swamy@live.fr");
   const coordTel = pick(c?.coordTelephone, "+262 692 81 36 06");
   const coordTelHref = "tel:" + coordTel.replace(/\s+/g, "");
 

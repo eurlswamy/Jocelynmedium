@@ -155,7 +155,7 @@ export function Seuil({ content }: { content?: SeuilContent } = {}) {
           </Link>
 
           <Link
-            href="mailto:contact@jocelynamir.com"
+            href="mailto:eurl-swamy@live.fr"
             className="group inline-flex items-center justify-between gap-3 px-7 py-4 rounded-full border border-ivoire/30 text-ivoire bg-encre/30 backdrop-blur-md hover:bg-encre/50 hover:border-or-doux/70 transition-all font-sans text-xs md:text-sm tracking-[0.2em] uppercase shadow-[0_8px_30px_-10px_rgba(0,0,0,0.5)]"
           >
             <span className="flex items-center gap-2.5">

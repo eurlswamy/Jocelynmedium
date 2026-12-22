@@ -19,7 +19,7 @@ export default async function CgvPage() {
         eyebrow="Vos achats"
         title="Conditions générales"
         titleAccent="de vente"
-        description="Modalités applicables aux consultations de voyance et aux prestations de coaching réservées et payées sur jocelynamir.com."
+        description="Modalités applicables aux consultations de voyance et aux prestations de coaching réservées et payées sur jocelynvoyant.com."
         compact
       />
 

@@ -50,7 +50,7 @@ export default async function MentionsLegalesPage() {
                 <p>RCS : Saint-Denis de La Réunion 483 360 996</p>
                 <p>Numéro de TVA intracommunautaire : FR27483360996</p>
                 <p>Téléphone : +262 692 81 36 06</p>
-                <p>Adresse e-mail : contact@jocelynamir.com</p>
+                <p>Adresse e-mail : eurl-swamy@live.fr</p>
               </div>
             </section>
 

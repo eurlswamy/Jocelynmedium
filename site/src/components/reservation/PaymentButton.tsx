@@ -16,7 +16,7 @@ const PAYMENT_LINKS: Record<"au-cabinet" | "a-distance", string> = {
 // jamais écrite en dur : on lit NEXT_PUBLIC_WEB3FORMS_KEY (.env.local + Vercel).
 // Tant que la clé n'est pas définie, le formulaire affiche un repli mailto.
 const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "";
-const FALLBACK_EMAIL = "contact@jocelynamir.com";
+const FALLBACK_EMAIL = "eurl-swamy@live.fr";
 
 type Status = "idle" | "sending" | "success" | "error";
 

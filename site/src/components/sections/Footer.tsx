@@ -113,10 +113,10 @@ export function Footer({ content }: { content?: FooterContent } = {}) {
               <li className="flex gap-3 items-center text-ivoire/80">
                 <Mail size={16} className="text-or-doux shrink-0" />
                 <a
-                  href={`mailto:${val(content?.email, "contact@jocelynamir.com")}`}
+                  href={`mailto:${val(content?.email, "eurl-swamy@live.fr")}`}
                   className="hover:text-or-clair transition-colors"
                 >
-                  {val(content?.email, "contact@jocelynamir.com")}
+                  {val(content?.email, "eurl-swamy@live.fr")}
                 </a>
               </li>
             </ul>
